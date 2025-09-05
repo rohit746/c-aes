@@ -19,8 +19,7 @@ static const uint8_t sbox[256] = {
     0xba, 0x78, 0x25, 0x2e, 0x1c, 0xa6, 0xb4, 0xc6, 0xe8, 0xdd, 0x74, 0x1f, 0x4b, 0xbd, 0x8b, 0x8a,
     0x70, 0x3e, 0xb5, 0x66, 0x48, 0x03, 0xf6, 0x0e, 0x61, 0x35, 0x57, 0xb9, 0x86, 0xc1, 0x1d, 0x9e,
     0xe1, 0xf8, 0x98, 0x11, 0x69, 0xd9, 0x8e, 0x94, 0x9b, 0x1e, 0x87, 0xe9, 0xce, 0x55, 0x28, 0xdf,
-    0x8c, 0xa1, 0x89, 0x0d, 0xbf, 0xe6, 0x42, 0x68, 0x41, 0x99, 0x2d, 0x0f, 0xb0, 0x54, 0xbb, 0x16
-};
+    0x8c, 0xa1, 0x89, 0x0d, 0xbf, 0xe6, 0x42, 0x68, 0x41, 0x99, 0x2d, 0x0f, 0xb0, 0x54, 0xbb, 0x16};
 
 /* AES Inverse S-Box (for decryption) */
 static const uint8_t inv_sbox[256] = {
@@ -39,19 +38,18 @@ static const uint8_t inv_sbox[256] = {
     0x1f, 0xdd, 0xa8, 0x33, 0x88, 0x07, 0xc7, 0x31, 0xb1, 0x12, 0x10, 0x59, 0x27, 0x80, 0xec, 0x5f,
     0x60, 0x51, 0x7f, 0xa9, 0x19, 0xb5, 0x4a, 0x0d, 0x2d, 0xe5, 0x7a, 0x9f, 0x93, 0xc9, 0x9c, 0xef,
     0xa0, 0xe0, 0x3b, 0x4d, 0xae, 0x2a, 0xf5, 0xb0, 0xc8, 0xeb, 0xbb, 0x3c, 0x83, 0x53, 0x99, 0x61,
-    0x17, 0x2b, 0x04, 0x7e, 0xba, 0x77, 0xd6, 0x26, 0xe1, 0x69, 0x14, 0x63, 0x55, 0x21, 0x0c, 0x7d
-};
+    0x17, 0x2b, 0x04, 0x7e, 0xba, 0x77, 0xd6, 0x26, 0xe1, 0x69, 0x14, 0x63, 0x55, 0x21, 0x0c, 0x7d};
 
 /* Round constants for key expansion */
 static const uint8_t rcon[11] = {
-    0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1b, 0x36
-};
+    0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1b, 0x36};
 
 /**
  * Galois Field multiplication by 2 (used in MixColumns)
  * This implements multiplication by x in GF(2^8)
  */
-static uint8_t gmul2(uint8_t a) {
+static uint8_t gmul2(uint8_t a)
+{
     return (a << 1) ^ ((a & 0x80) ? 0x1b : 0x00);
 }
 
@@ -59,7 +57,8 @@ static uint8_t gmul2(uint8_t a) {
  * Galois Field multiplication by 3 (used in MixColumns)
  * This implements multiplication by (x + 1) in GF(2^8)
  */
-static uint8_t gmul3(uint8_t a) {
+static uint8_t gmul3(uint8_t a)
+{
     return gmul2(a) ^ a;
 }
 
@@ -67,7 +66,8 @@ static uint8_t gmul3(uint8_t a) {
  * Galois Field multiplication by 9 (used in InvMixColumns)
  * This implements multiplication by x^3 + 1 in GF(2^8)
  */
-static uint8_t gmul9(uint8_t a) {
+static uint8_t gmul9(uint8_t a)
+{
     return gmul2(gmul2(gmul2(a))) ^ a;
 }
 
@@ -75,7 +75,8 @@ static uint8_t gmul9(uint8_t a) {
  * Galois Field multiplication by 11 (used in InvMixColumns)
  * This implements multiplication by x^3 + x + 1 in GF(2^8)
  */
-static uint8_t gmul11(uint8_t a) {
+static uint8_t gmul11(uint8_t a)
+{
     return gmul2(gmul2(gmul2(a))) ^ gmul2(a) ^ a;
 }
 
@@ -83,7 +84,8 @@ static uint8_t gmul11(uint8_t a) {
  * Galois Field multiplication by 13 (used in InvMixColumns)
  * This implements multiplication by x^3 + x^2 + 1 in GF(2^8)
  */
-static uint8_t gmul13(uint8_t a) {
+static uint8_t gmul13(uint8_t a)
+{
     return gmul2(gmul2(gmul2(a))) ^ gmul2(gmul2(a)) ^ a;
 }
 
@@ -91,15 +93,18 @@ static uint8_t gmul13(uint8_t a) {
  * Galois Field multiplication by 14 (used in InvMixColumns)
  * This implements multiplication by x^3 + x^2 + x in GF(2^8)
  */
-static uint8_t gmul14(uint8_t a) {
+static uint8_t gmul14(uint8_t a)
+{
     return gmul2(gmul2(gmul2(a))) ^ gmul2(gmul2(a)) ^ gmul2(a);
 }
 
 /**
  * SubBytes transformation - replaces each byte with its S-Box value
  */
-static void sub_bytes(uint8_t state[16]) {
-    for (int i = 0; i < 16; i++) {
+static void sub_bytes(uint8_t state[16])
+{
+    for (int i = 0; i < 16; i++)
+    {
         state[i] = sbox[state[i]];
     }
 }
@@ -107,8 +112,10 @@ static void sub_bytes(uint8_t state[16]) {
 /**
  * Inverse SubBytes transformation - replaces each byte with its inverse S-Box value
  */
-static void inv_sub_bytes(uint8_t state[16]) {
-    for (int i = 0; i < 16; i++) {
+static void inv_sub_bytes(uint8_t state[16])
+{
+    for (int i = 0; i < 16; i++)
+    {
         state[i] = inv_sbox[state[i]];
     }
 }
@@ -117,16 +124,17 @@ static void inv_sub_bytes(uint8_t state[16]) {
  * ShiftRows transformation - cyclically shifts the rows of the state
  * Row 0: no shift, Row 1: shift left by 1, Row 2: shift left by 2, Row 3: shift left by 3
  */
-static void shift_rows(uint8_t state[16]) {
+static void shift_rows(uint8_t state[16])
+{
     uint8_t temp;
-    
+
     /* Row 1: shift left by 1 position */
     temp = state[1];
     state[1] = state[5];
     state[5] = state[9];
     state[9] = state[13];
     state[13] = temp;
-    
+
     /* Row 2: shift left by 2 positions */
     temp = state[2];
     state[2] = state[10];
@@ -134,7 +142,7 @@ static void shift_rows(uint8_t state[16]) {
     temp = state[6];
     state[6] = state[14];
     state[14] = temp;
-    
+
     /* Row 3: shift left by 3 positions (equivalent to shift right by 1) */
     temp = state[3];
     state[3] = state[15];
@@ -146,16 +154,17 @@ static void shift_rows(uint8_t state[16]) {
 /**
  * Inverse ShiftRows transformation - shifts rows in the opposite direction
  */
-static void inv_shift_rows(uint8_t state[16]) {
+static void inv_shift_rows(uint8_t state[16])
+{
     uint8_t temp;
-    
+
     /* Row 1: shift right by 1 position */
     temp = state[13];
     state[13] = state[9];
     state[9] = state[5];
     state[5] = state[1];
     state[1] = temp;
-    
+
     /* Row 2: shift right by 2 positions */
     temp = state[2];
     state[2] = state[10];
@@ -163,7 +172,7 @@ static void inv_shift_rows(uint8_t state[16]) {
     temp = state[6];
     state[6] = state[14];
     state[14] = temp;
-    
+
     /* Row 3: shift right by 3 positions (equivalent to shift left by 1) */
     temp = state[3];
     state[3] = state[7];
@@ -176,17 +185,20 @@ static void inv_shift_rows(uint8_t state[16]) {
  * MixColumns transformation - operates on columns of the state matrix
  * Each column is treated as a polynomial over GF(2^8) and multiplied by a(x) = 3x^3 + x^2 + x + 2
  */
-static void mix_columns(uint8_t state[16]) {
+static void mix_columns(uint8_t state[16])
+{
     uint8_t temp[4];
-    
-    for (int col = 0; col < 4; col++) {
+
+    for (int col = 0; col < 4; col++)
+    {
         int base = col * 4;
         temp[0] = gmul2(state[base]) ^ gmul3(state[base + 1]) ^ state[base + 2] ^ state[base + 3];
         temp[1] = state[base] ^ gmul2(state[base + 1]) ^ gmul3(state[base + 2]) ^ state[base + 3];
         temp[2] = state[base] ^ state[base + 1] ^ gmul2(state[base + 2]) ^ gmul3(state[base + 3]);
         temp[3] = gmul3(state[base]) ^ state[base + 1] ^ state[base + 2] ^ gmul2(state[base + 3]);
-        
-        for (int i = 0; i < 4; i++) {
+
+        for (int i = 0; i < 4; i++)
+        {
             state[base + i] = temp[i];
         }
     }
@@ -196,17 +208,20 @@ static void mix_columns(uint8_t state[16]) {
  * Inverse MixColumns transformation - multiplies by the inverse polynomial
  * a^-1(x) = 11x^3 + 13x^2 + 9x + 14
  */
-static void inv_mix_columns(uint8_t state[16]) {
+static void inv_mix_columns(uint8_t state[16])
+{
     uint8_t temp[4];
-    
-    for (int col = 0; col < 4; col++) {
+
+    for (int col = 0; col < 4; col++)
+    {
         int base = col * 4;
         temp[0] = gmul14(state[base]) ^ gmul11(state[base + 1]) ^ gmul13(state[base + 2]) ^ gmul9(state[base + 3]);
         temp[1] = gmul9(state[base]) ^ gmul14(state[base + 1]) ^ gmul11(state[base + 2]) ^ gmul13(state[base + 3]);
         temp[2] = gmul13(state[base]) ^ gmul9(state[base + 1]) ^ gmul14(state[base + 2]) ^ gmul11(state[base + 3]);
         temp[3] = gmul11(state[base]) ^ gmul13(state[base + 1]) ^ gmul9(state[base + 2]) ^ gmul14(state[base + 3]);
-        
-        for (int i = 0; i < 4; i++) {
+
+        for (int i = 0; i < 4; i++)
+        {
             state[base + i] = temp[i];
         }
     }
@@ -215,8 +230,10 @@ static void inv_mix_columns(uint8_t state[16]) {
 /**
  * AddRoundKey transformation - XORs the state with a round key
  */
-static void add_round_key(uint8_t state[16], const uint8_t round_key[16]) {
-    for (int i = 0; i < 16; i++) {
+static void add_round_key(uint8_t state[16], const uint8_t round_key[16])
+{
+    for (int i = 0; i < 16; i++)
+    {
         state[i] ^= round_key[i];
     }
 }
@@ -225,34 +242,38 @@ static void add_round_key(uint8_t state[16], const uint8_t round_key[16]) {
  * Key expansion function - expands 128-bit key into 11 round keys
  * Generates 176 bytes (11 * 16 bytes) of round key material
  */
-void aes_key_expansion(const uint8_t* key, uint8_t* round_keys) {
+void aes_key_expansion(const uint8_t *key, uint8_t *round_keys)
+{
     /* Copy original key as first round key */
     memcpy(round_keys, key, 16);
-    
-    for (int round = 1; round <= 10; round++) {
-        uint8_t* prev_key = round_keys + (round - 1) * 16;
-        uint8_t* curr_key = round_keys + round * 16;
-        
+
+    for (int round = 1; round <= 10; round++)
+    {
+        uint8_t *prev_key = round_keys + (round - 1) * 16;
+        uint8_t *curr_key = round_keys + round * 16;
+
         /* Get the last word (4 bytes) of the previous key */
         uint8_t temp[4] = {prev_key[12], prev_key[13], prev_key[14], prev_key[15]};
-        
+
         /* RotWord - rotate the 4 bytes left by one position */
         uint8_t rot_temp = temp[0];
         temp[0] = temp[1];
         temp[1] = temp[2];
         temp[2] = temp[3];
         temp[3] = rot_temp;
-        
+
         /* SubWord - apply S-Box to each byte */
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 4; i++)
+        {
             temp[i] = sbox[temp[i]];
         }
-        
+
         /* XOR with round constant */
         temp[0] ^= rcon[round];
-        
+
         /* Generate the new round key */
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 4; i++)
+        {
             curr_key[i] = prev_key[i] ^ temp[i];
             curr_key[i + 4] = prev_key[i + 4] ^ curr_key[i];
             curr_key[i + 8] = prev_key[i + 8] ^ curr_key[i + 4];
@@ -265,21 +286,23 @@ void aes_key_expansion(const uint8_t* key, uint8_t* round_keys) {
  * AES-128 encryption function
  * Performs 10 rounds of AES transformations
  */
-void aes_encrypt(const uint8_t* plaintext, const uint8_t* round_keys, uint8_t* ciphertext) {
+void aes_encrypt(const uint8_t *plaintext, const uint8_t *round_keys, uint8_t *ciphertext)
+{
     /* Copy plaintext to ciphertext buffer for in-place operations */
     memcpy(ciphertext, plaintext, 16);
-    
+
     /* Initial round key addition */
     add_round_key(ciphertext, round_keys);
-    
+
     /* Rounds 1-9: full rounds with all four transformations */
-    for (int round = 1; round <= 9; round++) {
+    for (int round = 1; round <= 9; round++)
+    {
         sub_bytes(ciphertext);
         shift_rows(ciphertext);
         mix_columns(ciphertext);
         add_round_key(ciphertext, round_keys + round * 16);
     }
-    
+
     /* Final round (round 10): no MixColumns */
     sub_bytes(ciphertext);
     shift_rows(ciphertext);
@@ -290,21 +313,23 @@ void aes_encrypt(const uint8_t* plaintext, const uint8_t* round_keys, uint8_t* c
  * AES-128 decryption function
  * Performs the inverse of encryption operations in reverse order
  */
-void aes_decrypt(const uint8_t* ciphertext, const uint8_t* round_keys, uint8_t* plaintext) {
+void aes_decrypt(const uint8_t *ciphertext, const uint8_t *round_keys, uint8_t *plaintext)
+{
     /* Copy ciphertext to plaintext buffer for in-place operations */
     memcpy(plaintext, ciphertext, 16);
-    
+
     /* Initial round key addition (same as final encryption round key) */
     add_round_key(plaintext, round_keys + 10 * 16);
-    
+
     /* Rounds 9-1: full inverse rounds */
-    for (int round = 9; round >= 1; round--) {
+    for (int round = 9; round >= 1; round--)
+    {
         inv_shift_rows(plaintext);
         inv_sub_bytes(plaintext);
         add_round_key(plaintext, round_keys + round * 16);
         inv_mix_columns(plaintext);
     }
-    
+
     /* Final round (round 0): no InvMixColumns */
     inv_shift_rows(plaintext);
     inv_sub_bytes(plaintext);
@@ -314,9 +339,11 @@ void aes_decrypt(const uint8_t* ciphertext, const uint8_t* round_keys, uint8_t* 
 /**
  * Helper function to print hex values for debugging
  */
-static void print_hex(const char* label, const uint8_t* data, int len) {
+static void print_hex(const char *label, const uint8_t *data, int len)
+{
     printf("%s: ", label);
-    for (int i = 0; i < len; i++) {
+    for (int i = 0; i < len; i++)
+    {
         printf("%02x", data[i]);
     }
     printf("\n");
@@ -325,62 +352,66 @@ static void print_hex(const char* label, const uint8_t* data, int len) {
 /**
  * Main function - Test harness using NIST test vectors
  */
-int main(void) {
+int main(void)
+{
     /* NIST AES-128 test vector */
     uint8_t key[16] = {
         0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
-        0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f
-    };
-    
+        0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f};
+
     uint8_t plaintext[16] = {
         0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77,
-        0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff
-    };
-    
+        0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff};
+
     uint8_t expected_ciphertext[16] = {
         0x69, 0xc4, 0xe0, 0xd8, 0x6a, 0x7b, 0x04, 0x30,
-        0xd8, 0xcd, 0xb7, 0x80, 0x70, 0xb4, 0xc5, 0x5a
-    };
-    
-    uint8_t round_keys[176];  /* 11 round keys * 16 bytes each */
+        0xd8, 0xcd, 0xb7, 0x80, 0x70, 0xb4, 0xc5, 0x5a};
+
+    uint8_t round_keys[176]; /* 11 round keys * 16 bytes each */
     uint8_t ciphertext[16];
     uint8_t decrypted[16];
-    
+
     printf("AES-128 Implementation Test\n");
     printf("==========================\n\n");
-    
+
     /* Display test vectors */
     print_hex("Key", key, 16);
     print_hex("Plaintext", plaintext, 16);
     print_hex("Expected Ciphertext", expected_ciphertext, 16);
     printf("\n");
-    
+
     /* Generate round keys */
     aes_key_expansion(key, round_keys);
     printf("Round keys generated successfully.\n");
-    
+
     /* Test encryption */
     aes_encrypt(plaintext, round_keys, ciphertext);
     print_hex("Generated Ciphertext", ciphertext, 16);
-    
-    if (memcmp(ciphertext, expected_ciphertext, 16) == 0) {
+
+    if (memcmp(ciphertext, expected_ciphertext, 16) == 0)
+    {
         printf("SUCCESS: Encryption matches the NIST test vector.\n");
-    } else {
+    }
+    else
+    {
         printf("FAILURE: Output does not match.\n");
         return 1;
     }
-    
+
     /* Test decryption */
     aes_decrypt(ciphertext, round_keys, decrypted);
     print_hex("Decrypted Text", decrypted, 16);
-    
-    if (memcmp(decrypted, plaintext, 16) == 0) {
+
+    if (memcmp(decrypted, plaintext, 16) == 0)
+    {
         printf("SUCCESS: Decryption restored the original plaintext.\n");
-    } else {
+    }
+    else
+    {
         printf("FAILURE: Decryption failed.\n");
         return 1;
     }
-    
+
     printf("\nAll tests passed! AES-128 implementation is correct.\n");
     return 0;
 }
